@@ -1,0 +1,48 @@
+name: dkop_coffee
+description: "A new Flutter project."
+publish_to: 'none' 
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.2.3 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.2
+  flutter_lints: ^6.0.0
+  flutter_rating_bar: ^4.0.1 
+  loading_animation_widget: ^1.2.1 
+  google_fonts: ^6.3.2
+  lottie: ^3.1.2
+  getwidget: ^7.0.0 
+  device_info_plus: ^10.1.0
+  webview_flutter: ^4.7.0
+  shared_preferences: ^2.2.3
+  intl: ^0.20.2
+  carousel_slider: ^5.1.1
+  smooth_page_indicator: ^1.2.1
+  url_launcher: ^6.3.2
+  firebase_core: ^3.1.1
+  firebase_auth: ^5.1.1
+  cloud_firestore: ^5.0.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+
+flutter:
+  uses-material-design: true
+  
+  # Daftarkan folder aset di sini
+  assets:
+    - assets/images/logo.png
+    - assets/images/espresso.png
+    - assets/images/latte.png
+    - assets/images/americano.png
+    - assets/animations/coffee_animation.json
+    - assets/images/red_velvet.png
+    - assets/images/croissant.png
+    - assets/animations/empty_cart.json

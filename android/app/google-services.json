@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "738036773995",
+    "project_id": "dkop-coffee-app",
+    "storage_bucket": "dkop-coffee-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:738036773995:android:c2c25d2b5e2b3d105e6d2e",
+        "android_client_info": {
+          "package_name": "com.example.dkop_coffe"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBVsFofd6KTI2Clwhl9OTUcnyvjpySE1A0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
