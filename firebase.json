@@ -1,1 +1,41 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"dkop-coffee-app","appId":"1:738036773995:android:c2c25d2b5e2b3d105e6d2e","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"dkop-coffee-app","configurations":{"android":"1:738036773995:android:c2c25d2b5e2b3d105e6d2e","ios":"1:738036773995:ios:cc7fc3e0bb59e47e5e6d2e","macos":"1:738036773995:ios:cc7fc3e0bb59e47e5e6d2e","web":"1:738036773995:web:01ac73c298c2e2a75e6d2e","windows":"1:738036773995:web:10b602ff2255e1cf5e6d2e"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "dkop-coffee-app",
+          "appId": "1:738036773995:android:c2c25d2b5e2b3d105e6d2e",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "dkop-coffee-app",
+          "configurations": {
+            "android": "1:738036773995:android:c2c25d2b5e2b3d105e6d2e",
+            "ios": "1:738036773995:ios:cc7fc3e0bb59e47e5e6d2e",
+            "macos": "1:738036773995:ios:cc7fc3e0bb59e47e5e6d2e",
+            "web": "1:738036773995:web:01ac73c298c2e2a75e6d2e",
+            "windows": "1:738036773995:web:10b602ff2255e1cf5e6d2e"
+          }
+        }
+      }
+    }
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ],
+      "predeploy": [
+        "npm --prefix \"$RESOURCE_DIR\" run lint"
+      ]
+    }
+  ]
+}

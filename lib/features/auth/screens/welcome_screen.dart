@@ -3,7 +3,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
 
 class WelcomeScreen extends StatelessWidget {
-  // Menerima PageController dari OnboardingScreen
   final PageController controller;
 
   const WelcomeScreen({super.key, required this.controller});
@@ -17,7 +16,7 @@ class WelcomeScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              // Bagian Tengah: Animasi dan Teks
+              // Middle Section: Animation and Text
               Column(
                 children: [
                   Lottie.asset(
@@ -35,7 +34,7 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Biji kopi terbaik, diseduh dengan gairah, dan diantar ke depan pintu Anda.',
+                    'The best coffee beans, brewed with passion, and delivered to your door.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 16,
@@ -45,13 +44,12 @@ class WelcomeScreen extends StatelessWidget {
                 ],
               ),
 
-              // Bagian Bawah: Tombol
+              // Bottom Section: Buttons
               Column(
                 children: [
-                  // Tombol ke Halaman Register
+                  // Button to Register Page
                   ElevatedButton(
                     onPressed: () {
-                      // Menggunakan controller untuk pindah ke halaman berikutnya (Register)
                       controller.animateToPage(
                         1,
                         duration: const Duration(milliseconds: 400),
@@ -67,15 +65,15 @@ class WelcomeScreen extends StatelessWidget {
                       ),
                     ),
                     child: const Text(
-                      'Mulai Sekarang',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      'Get Started',
+                      style:
+                          TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                   ),
                   const SizedBox(height: 12),
-                  // Tombol ke Halaman Login
+                  // Button to Login Page
                   ElevatedButton(
                     onPressed: () {
-                      // Menggunakan controller untuk lompat ke halaman terakhir (Login)
                       controller.animateToPage(
                         2,
                         duration: const Duration(milliseconds: 400),
@@ -84,16 +82,21 @@ class WelcomeScreen extends StatelessWidget {
                     },
                     style: ElevatedButton.styleFrom(
                       minimumSize: const Size(double.infinity, 55),
-                      backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
-                      foregroundColor: Theme.of(context).colorScheme.onSecondaryContainer,
+                      backgroundColor: Theme.of(context)
+                          .colorScheme
+                          .secondaryContainer,
+                      foregroundColor: Theme.of(context)
+                          .colorScheme
+                          .onSecondaryContainer,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                       elevation: 0,
                     ),
                     child: const Text(
-                      'Masuk Akun',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      'Sign In',
+                      style:
+                          TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ],

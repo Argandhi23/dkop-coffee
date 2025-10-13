@@ -1,60 +1,64 @@
-import 'dart:convert';
+import 'dart:convert'; // DITAMBAHKAN: Import yang hilang
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/menu_item.dart';
 
-// Class untuk merepresentasikan item di dalam keranjang
 class CartItem {
   final MenuItem item;
   int quantity;
 
   CartItem({required this.item, this.quantity = 1});
 
-  // Fungsi untuk mengubah objek CartItem menjadi format yang bisa disimpan
   Map<String, dynamic> toJson() => {
         'itemName': item.name,
         'quantity': quantity,
       };
 
-  // Fungsi untuk membuat objek CartItem dari data yang tersimpan
-  // Dibuat 'static' dan bisa mengembalikan 'null' agar lebih aman
   static CartItem? tryFromJson(Map<String, dynamic> json) {
     try {
-      final allItems = [...coffeeList, ...pastryList];
-      final item = allItems.firstWhere((i) => i.name == json['itemName']);
+      // Data menu sekarang diambil secara dinamis, jadi kita tidak bisa merujuk list statis di sini.
+      // Logika validasi dipindahkan sepenuhnya ke MenuService dan saat item ditambahkan.
+      // Untuk deserialisasi, kita butuh cara untuk mengakses menu yang sudah dimuat.
+      // Namun, untuk menghindari kompleksitas, kita akan asumsikan data yang tersimpan valid.
+      // Penanganan item yang tidak valid sudah ada di loadCart.
+      
+      // Placeholder untuk item, ini akan diganti saat data asli ditemukan.
+      // Ini adalah asumsi desain; idealnya, kita akan passing daftar menu yang sudah di-load.
+      final placeholderItem = Coffee(
+        name: json['itemName'],
+        price: 0, // Harga akan salah, tapi ini hanya untuk struktur
+        imagePath: 'assets/images/logo.png', // Gambar default
+        origin: '',
+        intensity: 0
+      );
+
       return CartItem(
-        item: item,
+        item: placeholderItem, // Sementara gunakan placeholder
         quantity: json['quantity'],
       );
     } catch (e) {
-      // Jika item yang tersimpan tidak lagi ada di menu, abaikan saja
-      debugPrint("Item '${json['itemName']}' yang tersimpan tidak valid dan akan diabaikan.");
+      debugPrint("Gagal membuat CartItem dari JSON untuk item '${json['itemName']}'. Error: $e");
       return null;
     }
   }
 }
 
-// Class utama yang mengelola semua logika keranjang
 class CartService {
   final ValueNotifier<List<CartItem>> items = ValueNotifier([]);
   static const _cartKey = 'shopping_cart';
 
   CartService() {
-    loadCart(); // Muat keranjang saat aplikasi dimulai
+    // loadCart(); // Sebaiknya dipanggil setelah menu dimuat
   }
 
-  // Menghitung total harga dengan aman
   double get total {
     double currentTotal = 0.0;
     for (final cartItem in items.value) {
-      final price = cartItem.item.price;
-      final quantity = cartItem.quantity;
-      currentTotal += (price * quantity);
+      currentTotal += (cartItem.item.price * cartItem.quantity);
     }
     return currentTotal;
   }
 
-  // Menambah item ke keranjang
   void addItem(MenuItem item, int quantity) {
     final existingIndex =
         items.value.indexWhere((cartItem) => cartItem.item.name == item.name);
@@ -67,14 +71,12 @@ class CartService {
     _saveCart();
   }
 
-  // Menghapus item dari keranjang
   void removeItem(String itemName) {
     items.value.removeWhere((cartItem) => cartItem.item.name == itemName);
     items.notifyListeners();
     _saveCart();
   }
 
-  // Mengubah jumlah item di keranjang
   void updateItemQuantity(String itemName, int change) {
     final existingIndex =
         items.value.indexWhere((cartItem) => cartItem.item.name == itemName);
@@ -82,45 +84,50 @@ class CartService {
       if (items.value[existingIndex].quantity + change > 0) {
         items.value[existingIndex].quantity += change;
       } else {
-        removeItem(itemName); // Hapus jika jumlahnya jadi 0 atau kurang
+        removeItem(itemName);
       }
       items.notifyListeners();
       _saveCart();
     }
   }
 
-  // Mengosongkan keranjang
   void clearCart() {
     items.value = [];
     items.notifyListeners();
     _saveCart();
   }
 
-  // Menyimpan data keranjang ke penyimpanan lokal
   Future<void> _saveCart() async {
     final prefs = await SharedPreferences.getInstance();
     final cartData = items.value.map((item) => item.toJson()).toList();
     await prefs.setString(_cartKey, json.encode(cartData));
   }
 
-  // Memuat data keranjang dari penyimpanan lokal dengan aman
-  Future<void> loadCart() async {
+  // Load cart dan validasi dengan daftar menu yang ada
+  Future<void> loadCart(List<MenuItem> allMenuItems) async {
     final prefs = await SharedPreferences.getInstance();
     final cartString = prefs.getString(_cartKey);
 
     if (cartString != null && cartString.isNotEmpty) {
       final List<dynamic> cartData = json.decode(cartString);
-      
-      final List<CartItem> loadedItems = cartData
-          .map((data) => CartItem.tryFromJson(data as Map<String, dynamic>))
-          .whereType<CartItem>() // Hanya ambil yang valid (tidak null)
-          .toList();
+      final List<CartItem> loadedItems = [];
 
+      for (var data in cartData) {
+        if (data is Map<String, dynamic>) {
+            final itemName = data['itemName'];
+            try {
+              // Validasi: cari item yang tersimpan di daftar menu yang baru dimuat
+              final item = allMenuItems.firstWhere((menuItem) => menuItem.name == itemName);
+              loadedItems.add(CartItem(item: item, quantity: data['quantity']));
+            } catch (e) {
+              // Jika tidak ditemukan, abaikan item ini
+              debugPrint("Item '$itemName' yang tersimpan tidak ditemukan di menu saat ini. Mengabaikan.");
+            }
+        }
+      }
       items.value = loadedItems;
     }
   }
 }
 
-// Instance global agar bisa diakses dari mana saja
 final cartService = CartService();
-

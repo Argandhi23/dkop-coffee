@@ -6,10 +6,9 @@ class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  // Stream untuk mendengarkan perubahan status login pengguna
   Stream<User?> get user => _auth.authStateChanges();
 
-  // Fungsi untuk Registrasi dengan Email & Password
+  // 🔹 Registrasi
   Future<User?> signUpWithEmailAndPassword(String name, String email, String password) async {
     try {
       UserCredential result = await _auth.createUserWithEmailAndPassword(
@@ -17,22 +16,25 @@ class AuthService {
         password: password,
       );
       User? user = result.user;
+
       if (user != null) {
-        // Simpan data tambahan pengguna (nama & email) ke Firestore
         await _firestore.collection('users').doc(user.uid).set({
           'name': name,
           'email': email,
           'createdAt': Timestamp.now(),
         });
+
+        // Kirim email verifikasi
+        await user.sendEmailVerification();
       }
       return user;
     } on FirebaseAuthException catch (e) {
       debugPrint("Error saat registrasi: ${e.message}");
-      throw e; // Lemparkan error agar bisa ditangkap dan ditampilkan di UI
+      throw e;
     }
   }
 
-  // Fungsi untuk Login dengan Email & Password
+  // 🔹 Login
   Future<User?> signInWithEmailAndPassword(String email, String password) async {
     try {
       UserCredential result = await _auth.signInWithEmailAndPassword(
@@ -46,11 +48,10 @@ class AuthService {
     }
   }
 
-  // Fungsi untuk Logout
+  // 🔹 Logout
   Future<void> signOut() async {
     await _auth.signOut();
   }
 }
 
-// Instance global agar bisa diakses dari mana saja
 final AuthService authService = AuthService();

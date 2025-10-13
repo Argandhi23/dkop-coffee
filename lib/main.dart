@@ -1,22 +1,20 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'auth_gate.dart';
-import 'services/cart_service.dart';
-import 'firebase_options.dart';
+import 'utils/firebase_options.dart';
+import 'splash/splash_screen.dart';
+import 'features/auth/auth_gate.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  await cartService.loadCart();
-  
   final prefs = await SharedPreferences.getInstance();
   final isDarkMode = prefs.getBool('isDarkMode') ?? false;
-  
+
   runApp(MyApp(isDarkMode: isDarkMode));
 }
 
@@ -41,11 +39,8 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    // Definisikan warna dasar
-    const Color lightPrimary = Color(0xFF009688); // Hijau Emerald untuk mode terang
-
-    // DIUBAH: Gunakan varian hijau yang lebih cerah untuk mode gelap
-    const Color darkPrimary = Color(0xFF4DB6AC); // Teal 300, lebih cerah dan tidak "buluk"
+    const Color lightPrimary = Color(0xFF009688);
+    const Color darkPrimary = Color(0xFF4DB6AC);
 
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: MyApp.themeNotifier,
@@ -53,8 +48,6 @@ class _MyAppState extends State<MyApp> {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           title: 'DKOP Coffee',
-          
-          // Tema untuk mode terang
           theme: ThemeData(
             brightness: Brightness.light,
             colorScheme: ColorScheme.fromSeed(
@@ -64,11 +57,8 @@ class _MyAppState extends State<MyApp> {
             ),
             useMaterial3: true,
           ),
-
-          // Tema untuk mode gelap
           darkTheme: ThemeData(
             brightness: Brightness.dark,
-            // DIUBAH: Gunakan warna primer yang lebih cerah di sini
             colorScheme: ColorScheme.fromSeed(
               seedColor: darkPrimary,
               primary: darkPrimary,
@@ -76,12 +66,34 @@ class _MyAppState extends State<MyApp> {
             ),
             useMaterial3: true,
           ),
-
           themeMode: currentMode,
-          home: const AuthGate(),
+          home: const SplashScreenWrapper(),
         );
       },
     );
   }
 }
 
+class SplashScreenWrapper extends StatefulWidget {
+  const SplashScreenWrapper({super.key});
+
+  @override
+  State<SplashScreenWrapper> createState() => _SplashScreenWrapperState();
+}
+
+class _SplashScreenWrapperState extends State<SplashScreenWrapper> {
+  bool _isSplashDone = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(const Duration(seconds: 2), () {
+      if (mounted) setState(() => _isSplashDone = true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _isSplashDone ? const AuthGate() : const SplashScreen();
+  }
+}
